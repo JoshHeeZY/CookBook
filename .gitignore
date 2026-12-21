@@ -32,3 +32,6 @@ output-metadata.json
 *.jks
 *.keystore
 google-services.json
+
+# Release signing secrets
+keystore.properties

@@ -1,18 +1,36 @@
 package com.joshuahee.cookbook.ui
 
+import android.app.Application
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
-import com.joshuahee.cookbook.data.SampleRecipes
+import com.joshuahee.cookbook.data.RecipeRepository
+import kotlinx.coroutines.launch
 
-class RecipeViewModel : ViewModel() {
+class RecipeViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _recipes = mutableStateListOf<Recipe>().apply { addAll(SampleRecipes.all) }
-    val recipes: List<Recipe> get() = _recipes
+    private val repository = RecipeRepository(application)
+
+    /** Latest recipes from the database, newest first. */
+    var recipes by mutableStateOf<List<Recipe>>(emptyList())
+        private set
+
+    /** False until the first load from the database has finished. */
+    var isLoaded by mutableStateOf(false)
+        private set
+
+    init {
+        viewModelScope.launch {
+            repository.recipes.collect {
+                recipes = it
+                isLoaded = true
+            }
+        }
+    }
 
     var searchQuery by mutableStateOf("")
         private set
@@ -24,7 +42,7 @@ class RecipeViewModel : ViewModel() {
     val visibleRecipes: List<Recipe>
         get() {
             val query = searchQuery.trim()
-            return _recipes.filter { recipe ->
+            return recipes.filter { recipe ->
                 (difficultyFilter == null || recipe.difficulty == difficultyFilter) &&
                     (query.isEmpty() ||
                         recipe.name.contains(query, ignoreCase = true) ||
@@ -42,12 +60,12 @@ class RecipeViewModel : ViewModel() {
     }
 
     fun addRecipe(recipe: Recipe) {
-        _recipes.add(0, recipe)
+        viewModelScope.launch { repository.add(recipe) }
     }
 
     fun deleteRecipe(id: String) {
-        _recipes.removeAll { it.id == id }
+        viewModelScope.launch { repository.delete(id) }
     }
 
-    fun getRecipe(id: String): Recipe? = _recipes.find { it.id == id }
+    fun getRecipe(id: String): Recipe? = recipes.find { it.id == id }
 }

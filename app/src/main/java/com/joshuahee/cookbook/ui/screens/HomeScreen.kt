@@ -97,10 +97,13 @@ fun HomeScreen(
             }
 
             if (recipes.isEmpty()) {
-                item {
-                    EmptyState(
-                        isFiltering = viewModel.searchQuery.isNotBlank() || viewModel.difficultyFilter != null
-                    )
+                // Don't flash "no recipes" while the database is still loading.
+                if (viewModel.isLoaded) {
+                    item {
+                        EmptyState(
+                            isFiltering = viewModel.searchQuery.isNotBlank() || viewModel.difficultyFilter != null
+                        )
+                    }
                 }
             } else {
                 items(recipes, key = { it.id }) { recipe ->

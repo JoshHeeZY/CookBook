@@ -1,6 +1,9 @@
 package com.joshuahee.cookbook.data
 
+import androidx.annotation.DrawableRes
 import com.joshuahee.cookbook.R
+import com.joshuahee.cookbook.data.db.RecipeEntity
+import com.joshuahee.cookbook.data.db.toEntity
 
 object SampleRecipes {
 
@@ -72,4 +75,12 @@ object SampleRecipes {
             )
         )
     )
+
+    /** The bundled photo for a sample recipe, or null for the user's own recipes. */
+    @DrawableRes
+    fun imageFor(recipeId: String): Int? = all.firstOrNull { it.id == recipeId }?.imageRes
+
+    /** Samples as database rows, keeping their order and listed below the user's own recipes. */
+    fun asEntities(): List<RecipeEntity> =
+        all.mapIndexed { index, recipe -> recipe.toEntity(createdAt = (all.size - index).toLong()) }
 }

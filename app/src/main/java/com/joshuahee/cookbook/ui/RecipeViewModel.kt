@@ -63,6 +63,10 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { repository.add(recipe) }
     }
 
+    fun updateRecipe(recipe: Recipe) {
+        viewModelScope.launch { repository.update(recipe) }
+    }
+
     fun deleteRecipe(id: String) {
         viewModelScope.launch { repository.delete(id) }
     }

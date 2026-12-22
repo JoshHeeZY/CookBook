@@ -31,6 +31,16 @@ class RecipeRepository(context: Context) {
         dao.insert(stored.toEntity(createdAt = System.currentTimeMillis()))
     }
 
+    /** Saves changes to an existing recipe, keeping its place in the list. */
+    suspend fun update(recipe: Recipe) {
+        val old = dao.getById(recipe.id)
+        val newImage = recipe.imageUri?.let { keepImage(it) }
+        dao.insert(recipe.copy(imageUri = newImage).toEntity(createdAt = old?.createdAt ?: System.currentTimeMillis()))
+        // Clean up the old photo if it was replaced or removed.
+        val oldImage = old?.imageUri
+        if (oldImage != null && oldImage != newImage?.toString()) deleteOwnImage(Uri.parse(oldImage))
+    }
+
     suspend fun delete(id: String) {
         val imageUri = dao.getById(id)?.imageUri
         dao.deleteById(id)

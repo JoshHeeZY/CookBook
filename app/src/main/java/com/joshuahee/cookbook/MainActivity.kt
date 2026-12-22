@@ -61,6 +61,8 @@ fun CookBookApp(viewModel: RecipeViewModel) {
             arguments = listOf(navArgument(Routes.RECIPE_ID) { type = NavType.StringType })
         ) { backStackEntry ->
             val recipeId = backStackEntry.arguments?.getString(Routes.RECIPE_ID).orEmpty()
+            // Wait for the database before deciding the recipe doesn't exist.
+            if (!viewModel.isLoaded) return@composable
             DetailScreen(
                 recipe = viewModel.getRecipe(recipeId),
                 onBack = { navController.popBackStack() },

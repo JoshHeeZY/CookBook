@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlinAndroid)
+    alias(libs.plugins.ksp)
 }
 
 // Release signing secrets live in keystore.properties (git-ignored), never in the repo.
@@ -68,6 +69,11 @@ android {
     }
 }
 
+// Export the database schema so future versions can write migrations against it.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     // Compose BOM keeps versions aligned
     implementation(platform(libs.androidx.compose.bom))
@@ -79,6 +85,12 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+
+    // Room for saving recipes on the device
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
     // Navigation for Compose
     implementation("androidx.navigation:navigation-compose:2.7.7")

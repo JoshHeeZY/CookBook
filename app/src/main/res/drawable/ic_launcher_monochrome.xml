@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour version for Android 13+ themed icons: the system tints it to match the wallpaper. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M45,46 C41,42 49,38 45,33 M54,47 C50,42 58,37 54,31 M63,46 C59,42 67,38 63,33" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,76 C47,72 39,71 30,72 L30,53 L33,53 L33,51 C40,50 47,51 54,55 C61,51 68,50 75,51 L75,53 L78,53 L78,72 C69,71 61,72 54,76 Z" />
+</vector>

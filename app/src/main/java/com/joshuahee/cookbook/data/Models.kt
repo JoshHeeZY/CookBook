@@ -10,12 +10,22 @@ enum class Difficulty(val label: String) {
     Hard("Hard")
 }
 
+enum class Category(val label: String, val emoji: String) {
+    Breakfast("Breakfast", "🍳"),
+    Lunch("Lunch", "🥪"),
+    Dinner("Dinner", "🍽️"),
+    Dessert("Dessert", "🍰"),
+    Snack("Snack", "🥨")
+}
+
 data class Recipe(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val description: String,
     val cookTimeMinutes: Int,
     val difficulty: Difficulty,
+    /** Optional: recipes saved before categories existed have none. */
+    val category: Category? = null,
     val ingredients: List<String> = emptyList(),
     val steps: List<String> = emptyList(),
     /** Photo picked from the gallery or taken with the camera. */

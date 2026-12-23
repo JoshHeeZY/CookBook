@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.joshuahee.cookbook.data.Category
 import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.SampleRecipes
@@ -22,7 +23,9 @@ data class RecipeEntity(
     /** Used to sort newest first. */
     @ColumnInfo(name = "created_at") val createdAt: Long,
     /** Added in database version 2. */
-    @ColumnInfo(name = "is_favourite", defaultValue = "0") val isFavourite: Boolean = false
+    @ColumnInfo(name = "is_favourite", defaultValue = "0") val isFavourite: Boolean = false,
+    /** Added in database version 3. */
+    val category: Category? = null
 )
 
 fun RecipeEntity.toRecipe() = Recipe(
@@ -31,6 +34,7 @@ fun RecipeEntity.toRecipe() = Recipe(
     description = description,
     cookTimeMinutes = cookTimeMinutes,
     difficulty = difficulty,
+    category = category,
     ingredients = ingredients,
     steps = steps,
     imageUri = imageUri?.let(Uri::parse),
@@ -48,6 +52,7 @@ fun Recipe.toEntity(createdAt: Long) = RecipeEntity(
     ingredients = ingredients,
     steps = steps,
     imageUri = imageUri?.toString(),
+    category = category,
     createdAt = createdAt,
     isFavourite = isFavourite
 )

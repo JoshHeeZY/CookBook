@@ -145,6 +145,7 @@ private fun RecipeDetailContent(recipe: Recipe, contentPadding: PaddingValues) {
                 Text(recipe.name, style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    recipe.category?.let { InfoPill("${it.emoji} ${it.label}") }
                     InfoPill("⏱ ${formatCookTime(recipe.cookTimeMinutes)}")
                     DifficultyBadge(recipe.difficulty)
                 }

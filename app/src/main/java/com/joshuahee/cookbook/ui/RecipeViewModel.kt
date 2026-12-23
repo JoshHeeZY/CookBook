@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.joshuahee.cookbook.data.Category
 import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.RecipeRepository
@@ -41,12 +42,16 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     var favouritesOnly by mutableStateOf(false)
         private set
 
+    var categoryFilter by mutableStateOf<Category?>(null)
+        private set
+
     /** Recipes matching the current search text and filters. */
     val visibleRecipes: List<Recipe>
-        get() = filterRecipes(recipes, searchQuery, difficultyFilter, favouritesOnly)
+        get() = filterRecipes(recipes, searchQuery, difficultyFilter, favouritesOnly, categoryFilter)
 
     val isFiltering: Boolean
-        get() = searchQuery.isNotBlank() || difficultyFilter != null || favouritesOnly
+        get() = searchQuery.isNotBlank() || difficultyFilter != null || favouritesOnly ||
+            categoryFilter != null
 
     fun onSearchQueryChange(query: String) {
         searchQuery = query
@@ -54,6 +59,10 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
     fun onDifficultyFilterChange(difficulty: Difficulty?) {
         difficultyFilter = difficulty
+    }
+
+    fun onCategoryFilterChange(category: Category?) {
+        categoryFilter = category
     }
 
     fun onFavouritesOnlyChange(enabled: Boolean) {
@@ -80,16 +89,18 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     fun getRecipe(id: String): Recipe? = recipes.find { it.id == id }
 }
 
-/** Applies the search text, difficulty and favourites filters. */
+/** Applies the search text, difficulty, favourites and category filters. */
 internal fun filterRecipes(
     recipes: List<Recipe>,
     searchQuery: String,
     difficulty: Difficulty?,
-    favouritesOnly: Boolean
+    favouritesOnly: Boolean,
+    category: Category? = null
 ): List<Recipe> {
     val query = searchQuery.trim()
     return recipes.filter { recipe ->
         (!favouritesOnly || recipe.isFavourite) &&
+            (category == null || recipe.category == category) &&
             (difficulty == null || recipe.difficulty == difficulty) &&
             (query.isEmpty() ||
                 recipe.name.contains(query, ignoreCase = true) ||

@@ -14,6 +14,7 @@ object SampleRecipes {
             description = "Silky pasta tossed in a rich garlic and parmesan cream sauce.",
             cookTimeMinutes = 25,
             difficulty = Difficulty.Easy,
+            category = Category.Dinner,
             imageRes = R.drawable.pasta,
             ingredients = listOf(
                 "250 g fettuccine",
@@ -37,6 +38,7 @@ object SampleRecipes {
             description = "Juicy grilled burger with melted cheese and fresh toppings.",
             cookTimeMinutes = 20,
             difficulty = Difficulty.Easy,
+            category = Category.Lunch,
             imageRes = R.drawable.burger,
             ingredients = listOf(
                 "500 g ground beef",
@@ -58,6 +60,7 @@ object SampleRecipes {
             description = "Savory ramen noodles in a rich broth with soft-boiled eggs.",
             cookTimeMinutes = 45,
             difficulty = Difficulty.Medium,
+            category = Category.Dinner,
             imageRes = R.drawable.ramen,
             ingredients = listOf(
                 "2 portions ramen noodles",

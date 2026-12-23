@@ -20,7 +20,9 @@ data class RecipeEntity(
     /** Photo stored in the app's own files, as a URI string. */
     @ColumnInfo(name = "image_uri") val imageUri: String?,
     /** Used to sort newest first. */
-    @ColumnInfo(name = "created_at") val createdAt: Long
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    /** Added in database version 2. */
+    @ColumnInfo(name = "is_favourite", defaultValue = "0") val isFavourite: Boolean = false
 )
 
 fun RecipeEntity.toRecipe() = Recipe(
@@ -33,7 +35,8 @@ fun RecipeEntity.toRecipe() = Recipe(
     steps = steps,
     imageUri = imageUri?.let(Uri::parse),
     // Drawable IDs change between builds, so sample images are looked up, not stored.
-    imageRes = SampleRecipes.imageFor(id)
+    imageRes = SampleRecipes.imageFor(id),
+    isFavourite = isFavourite
 )
 
 fun Recipe.toEntity(createdAt: Long) = RecipeEntity(
@@ -45,5 +48,6 @@ fun Recipe.toEntity(createdAt: Long) = RecipeEntity(
     ingredients = ingredients,
     steps = steps,
     imageUri = imageUri?.toString(),
-    createdAt = createdAt
+    createdAt = createdAt,
+    isFavourite = isFavourite
 )

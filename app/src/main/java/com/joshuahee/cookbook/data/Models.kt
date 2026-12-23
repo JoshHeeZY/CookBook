@@ -21,7 +21,8 @@ data class Recipe(
     /** Photo picked from the gallery or taken with the camera. */
     val imageUri: Uri? = null,
     /** Bundled image used by the sample recipes. */
-    @DrawableRes val imageRes: Int? = null
+    @DrawableRes val imageRes: Int? = null,
+    val isFavourite: Boolean = false
 )
 
 /** Formats minutes as "25 min", "1 h" or "1 h 15 min". */

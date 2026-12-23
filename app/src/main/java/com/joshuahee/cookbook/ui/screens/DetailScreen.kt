@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.formatCookTime
 import com.joshuahee.cookbook.ui.components.DifficultyBadge
+import com.joshuahee.cookbook.ui.components.FavouriteButton
 import com.joshuahee.cookbook.ui.components.InfoPill
 import com.joshuahee.cookbook.ui.components.RecipeImage
 
@@ -53,6 +54,7 @@ fun DetailScreen(
     recipe: Recipe?,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    onToggleFavourite: () -> Unit,
     onDelete: () -> Unit
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -74,6 +76,7 @@ fun DetailScreen(
                 },
                 actions = {
                     if (recipe != null) {
+                        FavouriteButton(isFavourite = recipe.isFavourite, onToggle = onToggleFavourite)
                         IconButton(onClick = onEdit) {
                             Icon(Icons.Default.Edit, contentDescription = "Edit recipe")
                         }

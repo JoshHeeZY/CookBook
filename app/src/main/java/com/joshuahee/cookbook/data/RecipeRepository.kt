@@ -41,6 +41,8 @@ class RecipeRepository(context: Context) {
         if (oldImage != null && oldImage != newImage?.toString()) deleteOwnImage(Uri.parse(oldImage))
     }
 
+    suspend fun setFavourite(id: String, favourite: Boolean) = dao.setFavourite(id, favourite)
+
     suspend fun delete(id: String) {
         val imageUri = dao.getById(id)?.imageUri
         dao.deleteById(id)

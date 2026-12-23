@@ -21,6 +21,9 @@ interface RecipeDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(recipes: List<RecipeEntity>)
 
+    @Query("UPDATE recipes SET is_favourite = :favourite WHERE id = :id")
+    suspend fun setFavourite(id: String, favourite: Boolean)
+
     @Query("DELETE FROM recipes WHERE id = :id")
     suspend fun deleteById(id: String)
 }

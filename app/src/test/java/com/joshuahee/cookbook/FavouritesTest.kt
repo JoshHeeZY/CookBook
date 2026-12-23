@@ -52,7 +52,7 @@ class FavouritesTest {
 
     @Test
     fun editing_keepsFavourite() {
-        val edited = buildRecipe(toast, "Toast 2", "", 6, Difficulty.Easy, "Bread", "", null)
+        val edited = buildRecipe(toast, "Toast 2", "", 6, Difficulty.Easy, toast.category, "Bread", "", null)
         assertTrue(edited.isFavourite)
     }
 }

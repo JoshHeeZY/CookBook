@@ -46,6 +46,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.joshuahee.cookbook.data.Category
 import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.formatCookTime
@@ -94,6 +95,12 @@ fun HomeScreen(
                 SearchField(
                     query = viewModel.searchQuery,
                     onQueryChange = viewModel::onSearchQueryChange
+                )
+            }
+            item {
+                CategoryFilterRow(
+                    selected = viewModel.categoryFilter,
+                    onSelect = viewModel::onCategoryFilterChange
                 )
             }
             item {
@@ -146,6 +153,20 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         singleLine = true,
         shape = RoundedCornerShape(28.dp)
     )
+}
+
+@Composable
+private fun CategoryFilterRow(selected: Category?, onSelect: (Category?) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(Category.entries.toList()) { category ->
+            FilterChip(
+                selected = selected == category,
+                // Tap the selected chip again to show every category.
+                onClick = { onSelect(if (selected == category) null else category) },
+                label = { Text("${category.emoji} ${category.label}") }
+            )
+        }
+    }
 }
 
 @Composable
@@ -234,6 +255,7 @@ private fun RecipeCard(recipe: Recipe, onClick: () -> Unit, onToggleFavourite: (
             Spacer(Modifier.height(8.dp))
             Text(
                 text = buildString {
+                    recipe.category?.let { append(it.emoji).append(' ').append(it.label).append("  ·  ") }
                     append("⏱ ").append(formatCookTime(recipe.cookTimeMinutes))
                     if (recipe.ingredients.isNotEmpty()) {
                         append("  ·  ${recipe.ingredients.size} ingredients")

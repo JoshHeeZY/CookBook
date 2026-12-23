@@ -1,6 +1,7 @@
 package com.joshuahee.cookbook.data.db
 
 import androidx.room.TypeConverter
+import com.joshuahee.cookbook.data.Category
 import com.joshuahee.cookbook.data.Difficulty
 
 class Converters {
@@ -17,6 +18,12 @@ class Converters {
     @TypeConverter
     fun toDifficulty(value: String): Difficulty =
         Difficulty.entries.firstOrNull { it.name == value } ?: Difficulty.Medium
+
+    @TypeConverter
+    fun fromCategory(category: Category?): String? = category?.name
+
+    @TypeConverter
+    fun toCategory(value: String?): Category? = Category.entries.firstOrNull { it.name == value }
 }
 
 /**

@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
+import com.joshuahee.cookbook.data.Category
 import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
 import java.io.File
@@ -74,6 +76,7 @@ fun AddRecipeScreen(
     var description by rememberSaveable { mutableStateOf(existing?.description.orEmpty()) }
     var cookTime by rememberSaveable { mutableStateOf(existing?.cookTimeMinutes?.toString().orEmpty()) }
     var difficulty by rememberSaveable { mutableStateOf(existing?.difficulty ?: Difficulty.Easy) }
+    var category by rememberSaveable { mutableStateOf(existing?.category) }
     var ingredientsText by rememberSaveable {
         mutableStateOf(existing?.ingredients?.joinToString("\n").orEmpty())
     }
@@ -118,6 +121,7 @@ fun AddRecipeScreen(
                 description = description,
                 cookTimeMinutes = cookTimeMinutes,
                 difficulty = difficulty,
+                category = category,
                 ingredientsText = ingredientsText,
                 stepsText = stepsText,
                 imageUri = imageUri
@@ -249,6 +253,24 @@ fun AddRecipeScreen(
                 }
             }
 
+            Column {
+                Text("Category", style = MaterialTheme.typography.labelLarge)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState())
+                ) {
+                    Category.entries.forEach { option ->
+                        FilterChip(
+                            selected = category == option,
+                            // Tap the selected chip again to clear the category.
+                            onClick = { category = if (category == option) null else option },
+                            label = { Text("${option.emoji} ${option.label}") }
+                        )
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = ingredientsText,
                 onValueChange = { ingredientsText = it },
@@ -286,6 +308,7 @@ internal fun buildRecipe(
     description: String,
     cookTimeMinutes: Int,
     difficulty: Difficulty,
+    category: Category?,
     ingredientsText: String,
     stepsText: String,
     imageUri: Uri?
@@ -296,6 +319,7 @@ internal fun buildRecipe(
         description = description.trim(),
         cookTimeMinutes = cookTimeMinutes,
         difficulty = difficulty,
+        category = category,
         ingredients = ingredientsText.toLines(),
         steps = stepsText.toLines(),
         imageUri = imageUri

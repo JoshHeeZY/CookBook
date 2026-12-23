@@ -19,6 +19,7 @@ class RecipeEditTest {
             description = "Now with more garlic",
             cookTimeMinutes = 30,
             difficulty = Difficulty.Medium,
+            category = sample.category,
             ingredientsText = "Pasta\nGarlic",
             stepsText = "1. Boil\n2. Toss",
             imageUri = null
@@ -34,8 +35,8 @@ class RecipeEditTest {
 
     @Test
     fun adding_createsNewId() {
-        val a = buildRecipe(null, "Toast", "", 5, Difficulty.Easy, "", "", null)
-        val b = buildRecipe(null, "Toast", "", 5, Difficulty.Easy, "", "", null)
+        val a = buildRecipe(null, "Toast", "", 5, Difficulty.Easy, null, "", "", null)
+        val b = buildRecipe(null, "Toast", "", 5, Difficulty.Easy, null, "", "", null)
         assertNotEquals(a.id, b.id)
     }
 

@@ -35,6 +35,9 @@ data class Recipe(
     val isFavourite: Boolean = false
 )
 
+/** "1 ingredient", "3 ingredients". */
+fun ingredientCount(count: Int): String = if (count == 1) "1 ingredient" else "$count ingredients"
+
 /** Formats minutes as "25 min", "1 h" or "1 h 15 min". */
 fun formatCookTime(minutes: Int): String {
     val hours = minutes / 60

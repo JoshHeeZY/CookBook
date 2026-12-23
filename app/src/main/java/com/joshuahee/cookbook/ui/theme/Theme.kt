@@ -25,7 +25,10 @@ private val LightColorScheme = lightColorScheme(
     onTertiary = Color.White,
     tertiaryContainer = Olive90,
     background = Cream,
-    surface = Cream
+    surface = Cream,
+    surfaceVariant = Sand90,
+    onSurfaceVariant = Sand30,
+    outline = Sand50
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -39,7 +42,10 @@ private val DarkColorScheme = darkColorScheme(
     tertiary = Olive80,
     tertiaryContainer = Olive30,
     background = Espresso,
-    surface = Espresso
+    surface = Espresso,
+    surfaceVariant = Sand30,
+    onSurfaceVariant = Sand80,
+    outline = Sand60
 )
 
 @Composable

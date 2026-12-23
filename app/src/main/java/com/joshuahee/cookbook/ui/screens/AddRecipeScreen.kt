@@ -1,19 +1,21 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.joshuahee.cookbook.ui.screens
 
 import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -84,20 +87,56 @@ fun AddRecipeScreen(
     var imageUri by rememberSaveable { mutableStateOf(existing?.imageUri) }
     var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var showErrors by rememberSaveable { mutableStateOf(false) }
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
 
     val cookTimeMinutes = cookTime.toIntOrNull()
     val nameError = showErrors && name.isBlank()
     val timeError = showErrors && (cookTimeMinutes == null || cookTimeMinutes <= 0)
 
+    val hasChanges = formHasChanges(
+        existing, name, description, cookTime, difficulty, category, ingredientsText, stepsText, imageUri
+    )
+
+    /** Deletes a camera photo taken on this screen, unless it's the one already saved with the recipe. */
+    fun deleteUnsavedPhoto(uri: Uri?) {
+        if (uri != null && uri != existing?.imageUri && isOwnPhoto(context, uri)) {
+            runCatching { context.contentResolver.delete(uri, null, null) }
+        }
+    }
+
+    fun replacePhoto(newUri: Uri) {
+        deleteUnsavedPhoto(imageUri)
+        imageUri = newUri
+    }
+
+    fun close() {
+        deleteUnsavedPhoto(imageUri)
+        onBack()
+    }
+
+    fun requestClose() {
+        if (hasChanges) showDiscardDialog = true else close()
+    }
+
+    // Ask before throwing away changes, for the system back gesture too.
+    BackHandler { requestClose() }
+
     // System photo picker: no storage permission needed.
     val photoPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
-    ) { uri -> if (uri != null) imageUri = uri }
+    ) { uri -> if (uri != null) replacePhoto(uri) }
 
     // Full-resolution camera photo saved through our FileProvider.
     val cameraLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
-    ) { success -> if (success) imageUri = pendingCameraUri }
+    ) { success ->
+        val taken = pendingCameraUri
+        pendingCameraUri = null
+        if (taken != null) {
+            // A cancelled camera still leaves an empty file behind, so remove it.
+            if (success) replacePhoto(taken) else deleteUnsavedPhoto(taken)
+        }
+    }
 
     fun pickPhoto() = photoPicker.launch(
         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -129,13 +168,24 @@ fun AddRecipeScreen(
         )
     }
 
+    if (showDiscardDialog) {
+        DiscardChangesDialog(
+            isEditing = existing != null,
+            onKeepEditing = { showDiscardDialog = false },
+            onDiscard = {
+                showDiscardDialog = false
+                close()
+            }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(if (existing == null) "New recipe" else "Edit recipe") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.Close, contentDescription = "Discard")
+                    IconButton(onClick = { requestClose() }) {
+                        Icon(Icons.Default.Close, contentDescription = "Close")
                     }
                 },
                 actions = {
@@ -256,10 +306,8 @@ fun AddRecipeScreen(
             Column {
                 Text("Category", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(4.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.horizontalScroll(rememberScrollState())
-                ) {
+                // Wraps onto a second line instead of running off the screen.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Category.entries.forEach { option ->
                         FilterChip(
                             selected = category == option,
@@ -298,6 +346,49 @@ fun AddRecipeScreen(
     }
 }
 
+@Composable
+private fun DiscardChangesDialog(isEditing: Boolean, onKeepEditing: () -> Unit, onDiscard: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onKeepEditing,
+        title = { Text(if (isEditing) "Discard changes?" else "Discard this recipe?") },
+        text = {
+            Text(
+                if (isEditing) "Your changes to this recipe won't be saved."
+                else "The recipe you started won't be saved."
+            )
+        },
+        confirmButton = { TextButton(onClick = onDiscard) { Text("Discard") } },
+        dismissButton = { TextButton(onClick = onKeepEditing) { Text("Keep editing") } }
+    )
+}
+
+/** True when the form differs from what it started with, so leaving would lose work. */
+internal fun formHasChanges(
+    existing: Recipe?,
+    name: String,
+    description: String,
+    cookTime: String,
+    difficulty: Difficulty,
+    category: Category?,
+    ingredientsText: String,
+    stepsText: String,
+    imageUri: Uri?
+): Boolean {
+    if (existing == null) {
+        return name.isNotBlank() || description.isNotBlank() || cookTime.isNotBlank() ||
+            ingredientsText.isNotBlank() || stepsText.isNotBlank() || imageUri != null ||
+            category != null || difficulty != Difficulty.Easy
+    }
+    return name.trim() != existing.name ||
+        description.trim() != existing.description ||
+        cookTime != existing.cookTimeMinutes.toString() ||
+        difficulty != existing.difficulty ||
+        category != existing.category ||
+        ingredientsText.toLines() != existing.ingredients ||
+        stepsText.toLines() != existing.steps ||
+        imageUri != existing.imageUri
+}
+
 /**
  * Turns the form fields into a recipe. When editing, the recipe keeps its id,
  * so saving replaces it instead of adding a copy.
@@ -331,6 +422,9 @@ internal fun String.toLines(): List<String> =
     lines()
         .map { it.trim().trimStart('-', '•', '*', ' ').replace(Regex("^\\d+[.)]\\s*"), "").trim() }
         .filter { it.isNotEmpty() }
+
+private fun isOwnPhoto(context: Context, uri: Uri) =
+    uri.authority == "${context.packageName}.fileprovider"
 
 private fun createImageUri(context: Context): Uri {
     val dir = File(context.filesDir, "recipe_images").apply { mkdirs() }

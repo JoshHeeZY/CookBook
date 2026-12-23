@@ -1,7 +1,8 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 
 package com.joshuahee.cookbook.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import com.joshuahee.cookbook.data.Category
 import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.formatCookTime
+import com.joshuahee.cookbook.data.ingredientCount
 import com.joshuahee.cookbook.ui.RecipeViewModel
 import com.joshuahee.cookbook.ui.components.DifficultyBadge
 import com.joshuahee.cookbook.ui.components.FavouriteButton
@@ -80,11 +82,10 @@ fun HomeScreen(
             )
         }
     ) { padding ->
+        // No horizontal padding on the list itself, so the chip rows can scroll edge to edge.
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
                 top = padding.calculateTopPadding(),
                 // Leave room so the FAB never covers the last card
                 bottom = padding.calculateBottomPadding() + 96.dp
@@ -92,43 +93,54 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                SearchField(
-                    query = viewModel.searchQuery,
-                    onQueryChange = viewModel::onSearchQueryChange
-                )
+                Box(Modifier.padding(horizontal = 16.dp)) {
+                    SearchField(
+                        query = viewModel.searchQuery,
+                        onQueryChange = viewModel::onSearchQueryChange
+                    )
+                }
             }
             item {
-                CategoryFilterRow(
-                    selected = viewModel.categoryFilter,
-                    onSelect = viewModel::onCategoryFilterChange
-                )
-            }
-            item {
-                DifficultyFilterRow(
-                    selected = viewModel.difficultyFilter,
-                    onSelect = viewModel::onDifficultyFilterChange,
-                    favouritesOnly = viewModel.favouritesOnly,
-                    onFavouritesOnlyChange = viewModel::onFavouritesOnlyChange
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    CategoryFilterRow(
+                        selected = viewModel.categoryFilter,
+                        onSelect = viewModel::onCategoryFilterChange,
+                        favouritesOnly = viewModel.favouritesOnly,
+                        onFavouritesOnlyChange = viewModel::onFavouritesOnlyChange
+                    )
+                    DifficultyFilterRow(
+                        selected = viewModel.difficultyFilter,
+                        onSelect = viewModel::onDifficultyFilterChange
+                    )
+                }
             }
 
             if (recipes.isEmpty()) {
                 // Don't flash "no recipes" while the database is still loading.
                 if (viewModel.isLoaded) {
                     item {
-                        EmptyState(
-                            isFiltering = viewModel.isFiltering,
-                            favouritesOnly = viewModel.favouritesOnly
-                        )
+                        Box(Modifier.padding(horizontal = 16.dp)) {
+                            EmptyState(
+                                isFiltering = viewModel.isFiltering,
+                                favouritesOnly = viewModel.favouritesOnly
+                            )
+                        }
                     }
                 }
             } else {
                 items(recipes, key = { it.id }) { recipe ->
-                    RecipeCard(
-                        recipe = recipe,
-                        onClick = { onRecipeClick(recipe.id) },
-                        onToggleFavourite = { viewModel.toggleFavourite(recipe.id) }
-                    )
+                    // Cards slide into place when filters change.
+                    Box(
+                        Modifier
+                            .animateItemPlacement()
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        RecipeCard(
+                            recipe = recipe,
+                            onClick = { onRecipeClick(recipe.id) },
+                            onToggleFavourite = { viewModel.toggleFavourite(recipe.id) }
+                        )
+                    }
                 }
             }
         }
@@ -156,8 +168,26 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun CategoryFilterRow(selected: Category?, onSelect: (Category?) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun CategoryFilterRow(
+    selected: Category?,
+    onSelect: (Category?) -> Unit,
+    favouritesOnly: Boolean,
+    onFavouritesOnlyChange: (Boolean) -> Unit
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp)
+    ) {
+        item {
+            FilterChip(
+                selected = favouritesOnly,
+                onClick = { onFavouritesOnlyChange(!favouritesOnly) },
+                label = { Text("Favourites") },
+                leadingIcon = {
+                    Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+                }
+            )
+        }
         items(Category.entries.toList()) { category ->
             FilterChip(
                 selected = selected == category,
@@ -170,30 +200,12 @@ private fun CategoryFilterRow(selected: Category?, onSelect: (Category?) -> Unit
 }
 
 @Composable
-private fun DifficultyFilterRow(
-    selected: Difficulty?,
-    onSelect: (Difficulty?) -> Unit,
-    favouritesOnly: Boolean,
-    onFavouritesOnlyChange: (Boolean) -> Unit
-) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item {
-            FilterChip(
-                selected = favouritesOnly,
-                onClick = { onFavouritesOnlyChange(!favouritesOnly) },
-                label = { Text("Favourites") },
-                leadingIcon = {
-                    Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
-                }
-            )
-        }
-        item {
-            FilterChip(
-                selected = selected == null,
-                onClick = { onSelect(null) },
-                label = { Text("All") }
-            )
-        }
+private fun DifficultyFilterRow(selected: Difficulty?, onSelect: (Difficulty?) -> Unit) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp)
+    ) {
+        // Like the category chips: tap the selected one again to show every difficulty.
         items(Difficulty.values().toList()) { difficulty ->
             FilterChip(
                 selected = selected == difficulty,
@@ -258,7 +270,7 @@ private fun RecipeCard(recipe: Recipe, onClick: () -> Unit, onToggleFavourite: (
                     recipe.category?.let { append(it.emoji).append(' ').append(it.label).append("  ·  ") }
                     append("⏱ ").append(formatCookTime(recipe.cookTimeMinutes))
                     if (recipe.ingredients.isNotEmpty()) {
-                        append("  ·  ${recipe.ingredients.size} ingredients")
+                        append("  ·  ").append(ingredientCount(recipe.ingredients.size))
                     }
                 },
                 style = MaterialTheme.typography.labelLarge,

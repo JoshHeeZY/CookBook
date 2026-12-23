@@ -21,6 +21,13 @@ val Olive90 = Color(0xFFF4E2A7)
 val Olive30 = Color(0xFF524619)
 
 val Cream = Color(0xFFFFFBF8)
+
+// Warm neutrals for surface variants and outlines (instead of Material's default lavender)
+val Sand90 = Color(0xFFF5DED6)
+val Sand30 = Color(0xFF53433F)
+val Sand80 = Color(0xFFD8C2BB)
+val Sand50 = Color(0xFF85736E)
+val Sand60 = Color(0xFFA08C87)
 val Espresso = Color(0xFF1F1B19)
 
 // Difficulty badges

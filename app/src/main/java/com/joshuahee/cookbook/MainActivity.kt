@@ -70,6 +70,7 @@ fun CookBookApp(viewModel: RecipeViewModel) {
                 recipe = viewModel.getRecipe(recipeId),
                 onBack = { navController.popBackStack() },
                 onEdit = { navController.navigate(Routes.editRecipe(recipeId)) },
+                onToggleFavourite = { viewModel.toggleFavourite(recipeId) },
                 onDelete = {
                     navController.popBackStack()
                     viewModel.deleteRecipe(recipeId)

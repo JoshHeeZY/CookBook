@@ -20,6 +20,7 @@ Browse your recipes, search them, and add your own with a photo, ingredients and
 - **Photos** from the system photo picker or the camera (full resolution, no storage permission needed)
 - **Saved on your device** with Room, so recipes and photos survive app restarts
 - **Edit** recipes, with the form pre-filled
+- **Favourites**: tap the heart to save a recipe, then filter to just your favourites
 - **Delete** recipes with a confirmation dialog
 - Warm custom **Material 3** theme with light and dark mode, edge-to-edge layout
 
@@ -91,7 +92,7 @@ git push -u origin feature/my-new-feature
 
 - [x] Save recipes locally with Room so they survive app restarts
 - [x] Edit existing recipes
-- [ ] Favourites
+- [x] Favourites
 - [ ] Recipe categories (Breakfast, Dessert, ...)
 
 ## 📄 License

@@ -3,6 +3,7 @@
 package com.joshuahee.cookbook.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,26 +12,31 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -45,6 +51,7 @@ import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.formatCookTime
 import com.joshuahee.cookbook.ui.RecipeViewModel
 import com.joshuahee.cookbook.ui.components.DifficultyBadge
+import com.joshuahee.cookbook.ui.components.FavouriteButton
 import com.joshuahee.cookbook.ui.components.RecipeImage
 
 @Composable
@@ -92,7 +99,9 @@ fun HomeScreen(
             item {
                 DifficultyFilterRow(
                     selected = viewModel.difficultyFilter,
-                    onSelect = viewModel::onDifficultyFilterChange
+                    onSelect = viewModel::onDifficultyFilterChange,
+                    favouritesOnly = viewModel.favouritesOnly,
+                    onFavouritesOnlyChange = viewModel::onFavouritesOnlyChange
                 )
             }
 
@@ -101,13 +110,18 @@ fun HomeScreen(
                 if (viewModel.isLoaded) {
                     item {
                         EmptyState(
-                            isFiltering = viewModel.searchQuery.isNotBlank() || viewModel.difficultyFilter != null
+                            isFiltering = viewModel.isFiltering,
+                            favouritesOnly = viewModel.favouritesOnly
                         )
                     }
                 }
             } else {
                 items(recipes, key = { it.id }) { recipe ->
-                    RecipeCard(recipe = recipe, onClick = { onRecipeClick(recipe.id) })
+                    RecipeCard(
+                        recipe = recipe,
+                        onClick = { onRecipeClick(recipe.id) },
+                        onToggleFavourite = { viewModel.toggleFavourite(recipe.id) }
+                    )
                 }
             }
         }
@@ -135,8 +149,23 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun DifficultyFilterRow(selected: Difficulty?, onSelect: (Difficulty?) -> Unit) {
+private fun DifficultyFilterRow(
+    selected: Difficulty?,
+    onSelect: (Difficulty?) -> Unit,
+    favouritesOnly: Boolean,
+    onFavouritesOnlyChange: (Boolean) -> Unit
+) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            FilterChip(
+                selected = favouritesOnly,
+                onClick = { onFavouritesOnlyChange(!favouritesOnly) },
+                label = { Text("Favourites") },
+                leadingIcon = {
+                    Icon(Icons.Default.Favorite, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+                }
+            )
+        }
         item {
             FilterChip(
                 selected = selected == null,
@@ -155,19 +184,31 @@ private fun DifficultyFilterRow(selected: Difficulty?, onSelect: (Difficulty?) -
 }
 
 @Composable
-private fun RecipeCard(recipe: Recipe, onClick: () -> Unit) {
+private fun RecipeCard(recipe: Recipe, onClick: () -> Unit, onToggleFavourite: () -> Unit) {
     ElevatedCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
     ) {
-        RecipeImage(
-            recipe = recipe,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(180.dp)
-        )
+        Box {
+            RecipeImage(
+                recipe = recipe,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+            )
+            // Light backing circle keeps the heart visible on any photo.
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+            ) {
+                FavouriteButton(isFavourite = recipe.isFavourite, onToggle = onToggleFavourite)
+            }
+        }
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -206,7 +247,7 @@ private fun RecipeCard(recipe: Recipe, onClick: () -> Unit) {
 }
 
 @Composable
-private fun EmptyState(isFiltering: Boolean) {
+private fun EmptyState(isFiltering: Boolean, favouritesOnly: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -216,12 +257,20 @@ private fun EmptyState(isFiltering: Boolean) {
         Text("🥄", style = MaterialTheme.typography.displayMedium)
         Spacer(Modifier.height(12.dp))
         Text(
-            text = if (isFiltering) "No recipes match your search" else "No recipes yet",
+            text = when {
+                favouritesOnly -> "No favourites here"
+                isFiltering -> "No recipes match your search"
+                else -> "No recipes yet"
+            },
             style = MaterialTheme.typography.titleMedium
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = if (isFiltering) "Try a different word or filter." else "Tap \"New recipe\" to add your first one.",
+            text = when {
+                favouritesOnly -> "Tap the heart on a recipe to save it here."
+                isFiltering -> "Try a different word or filter."
+                else -> "Tap \"New recipe\" to add your first one."
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

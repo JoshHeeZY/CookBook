@@ -1,6 +1,7 @@
 package com.joshuahee.cookbook.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -12,7 +13,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-@Database(entities = [RecipeEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [RecipeEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [
+        // v2: favourites column
+        AutoMigration(from = 1, to = 2)
+    ]
+)
 @TypeConverters(Converters::class)
 abstract class CookBookDatabase : RoomDatabase() {
 

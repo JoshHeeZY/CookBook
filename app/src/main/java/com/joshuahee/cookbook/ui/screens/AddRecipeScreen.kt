@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -57,20 +59,26 @@ import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
 import java.io.File
 
+/**
+ * Form for adding a new recipe, or editing [existing] when one is given.
+ */
 @Composable
 fun AddRecipeScreen(
     onBack: () -> Unit,
-    onSave: (Recipe) -> Unit
+    onSave: (Recipe) -> Unit,
+    existing: Recipe? = null
 ) {
     val context = LocalContext.current
 
-    var name by rememberSaveable { mutableStateOf("") }
-    var description by rememberSaveable { mutableStateOf("") }
-    var cookTime by rememberSaveable { mutableStateOf("") }
-    var difficulty by rememberSaveable { mutableStateOf(Difficulty.Easy) }
-    var ingredientsText by rememberSaveable { mutableStateOf("") }
-    var stepsText by rememberSaveable { mutableStateOf("") }
-    var imageUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var name by rememberSaveable { mutableStateOf(existing?.name.orEmpty()) }
+    var description by rememberSaveable { mutableStateOf(existing?.description.orEmpty()) }
+    var cookTime by rememberSaveable { mutableStateOf(existing?.cookTimeMinutes?.toString().orEmpty()) }
+    var difficulty by rememberSaveable { mutableStateOf(existing?.difficulty ?: Difficulty.Easy) }
+    var ingredientsText by rememberSaveable {
+        mutableStateOf(existing?.ingredients?.joinToString("\n").orEmpty())
+    }
+    var stepsText by rememberSaveable { mutableStateOf(existing?.steps?.joinToString("\n").orEmpty()) }
+    var imageUri by rememberSaveable { mutableStateOf(existing?.imageUri) }
     var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var showErrors by rememberSaveable { mutableStateOf(false) }
 
@@ -104,13 +112,14 @@ fun AddRecipeScreen(
             return
         }
         onSave(
-            Recipe(
-                name = name.trim(),
-                description = description.trim(),
+            buildRecipe(
+                existing = existing,
+                name = name,
+                description = description,
                 cookTimeMinutes = cookTimeMinutes,
                 difficulty = difficulty,
-                ingredients = ingredientsText.toLines(),
-                steps = stepsText.toLines(),
+                ingredientsText = ingredientsText,
+                stepsText = stepsText,
                 imageUri = imageUri
             )
         )
@@ -119,7 +128,7 @@ fun AddRecipeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("New recipe") },
+                title = { Text(if (existing == null) "New recipe" else "Edit recipe") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.Close, contentDescription = "Discard")
@@ -153,6 +162,14 @@ fun AddRecipeScreen(
                 if (imageUri != null) {
                     AsyncImage(
                         model = imageUri,
+                        contentDescription = "Recipe photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else if (existing?.imageRes != null) {
+                    // Sample recipe keeps its bundled photo until a new one is picked.
+                    Image(
+                        painter = painterResource(existing.imageRes),
                         contentDescription = "Recipe photo",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
@@ -253,10 +270,36 @@ fun AddRecipeScreen(
             )
 
             Button(onClick = { save() }, modifier = Modifier.fillMaxWidth()) {
-                Text("Save recipe")
+                Text(if (existing == null) "Save recipe" else "Save changes")
             }
         }
     }
+}
+
+/**
+ * Turns the form fields into a recipe. When editing, the recipe keeps its id,
+ * so saving replaces it instead of adding a copy.
+ */
+internal fun buildRecipe(
+    existing: Recipe?,
+    name: String,
+    description: String,
+    cookTimeMinutes: Int,
+    difficulty: Difficulty,
+    ingredientsText: String,
+    stepsText: String,
+    imageUri: Uri?
+): Recipe {
+    val base = existing ?: Recipe(name = "", description = "", cookTimeMinutes = 0, difficulty = difficulty)
+    return base.copy(
+        name = name.trim(),
+        description = description.trim(),
+        cookTimeMinutes = cookTimeMinutes,
+        difficulty = difficulty,
+        ingredients = ingredientsText.toLines(),
+        steps = stepsText.toLines(),
+        imageUri = imageUri
+    )
 }
 
 /** Splits multi-line input into clean list items, dropping bullets and numbering. */

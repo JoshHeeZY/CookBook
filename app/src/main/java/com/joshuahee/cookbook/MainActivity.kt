@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -38,7 +39,9 @@ private object Routes {
     const val ADD_RECIPE = "addRecipe"
     const val RECIPE_ID = "recipeId"
     const val DETAIL = "detail/{$RECIPE_ID}"
+    const val EDIT_RECIPE = "edit/{$RECIPE_ID}"
     fun detail(recipeId: String) = "detail/$recipeId"
+    fun editRecipe(recipeId: String) = "edit/$recipeId"
 }
 
 @Composable
@@ -66,6 +69,7 @@ fun CookBookApp(viewModel: RecipeViewModel) {
             DetailScreen(
                 recipe = viewModel.getRecipe(recipeId),
                 onBack = { navController.popBackStack() },
+                onEdit = { navController.navigate(Routes.editRecipe(recipeId)) },
                 onDelete = {
                     navController.popBackStack()
                     viewModel.deleteRecipe(recipeId)
@@ -78,6 +82,28 @@ fun CookBookApp(viewModel: RecipeViewModel) {
                 onBack = { navController.popBackStack() },
                 onSave = { recipe ->
                     viewModel.addRecipe(recipe)
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = Routes.EDIT_RECIPE,
+            arguments = listOf(navArgument(Routes.RECIPE_ID) { type = NavType.StringType })
+        ) { backStackEntry ->
+            val recipeId = backStackEntry.arguments?.getString(Routes.RECIPE_ID).orEmpty()
+            if (!viewModel.isLoaded) return@composable
+            val recipe = viewModel.getRecipe(recipeId)
+            if (recipe == null) {
+                // Recipe is gone (e.g. deleted), so there's nothing to edit.
+                LaunchedEffect(Unit) { navController.popBackStack() }
+                return@composable
+            }
+            AddRecipeScreen(
+                existing = recipe,
+                onBack = { navController.popBackStack() },
+                onSave = { updated ->
+                    viewModel.updateRecipe(updated)
                     navController.popBackStack()
                 }
             )

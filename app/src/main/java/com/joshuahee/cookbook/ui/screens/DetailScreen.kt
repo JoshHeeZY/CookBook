@@ -23,9 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.joshuahee.cookbook.data.Recipe
@@ -67,6 +67,7 @@ fun DetailScreen(
     recipe: Recipe?,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    onStartCooking: () -> Unit,
     onToggleFavourite: () -> Unit,
     /** Called with the chosen ingredients and the recipe name. */
     onAddToShoppingList: (List<String>, String) -> Unit,
@@ -78,15 +79,18 @@ fun DetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Keep the screen awake while a recipe is open, so it doesn't lock mid-cooking.
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
-    }
-
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            if (recipe != null && recipe.steps.isNotEmpty()) {
+                ExtendedFloatingActionButton(
+                    onClick = onStartCooking,
+                    // The button hides its text from screen readers, so the icon carries the label.
+                    icon = { Icon(Icons.Default.PlayArrow, contentDescription = "Start cooking") },
+                    text = { Text("Start cooking") }
+                )
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -180,7 +184,8 @@ private fun RecipeDetailContent(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             top = contentPadding.calculateTopPadding(),
-            bottom = contentPadding.calculateBottomPadding() + 32.dp
+            // Leave room so the button never covers the last step
+            bottom = contentPadding.calculateBottomPadding() + 96.dp
         )
     ) {
         item {

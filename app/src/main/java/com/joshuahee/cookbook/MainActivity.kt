@@ -5,8 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,8 +21,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.joshuahee.cookbook.ui.RecipeViewModel
 import com.joshuahee.cookbook.ui.ShoppingListViewModel
+import com.joshuahee.cookbook.ui.components.CookBookBottomBar
+import com.joshuahee.cookbook.ui.components.Tab
 import com.joshuahee.cookbook.ui.screens.AddRecipeScreen
 import com.joshuahee.cookbook.ui.screens.DetailScreen
+import com.joshuahee.cookbook.ui.screens.FavouritesScreen
 import com.joshuahee.cookbook.ui.screens.HomeScreen
 import com.joshuahee.cookbook.ui.screens.ShoppingListScreen
 import com.joshuahee.cookbook.ui.theme.CookBookTheme
@@ -39,36 +49,71 @@ class MainActivity : ComponentActivity() {
 
 private object Routes {
     const val HOME = "home"
+    const val FAVOURITES = "favourites"
     const val ADD_RECIPE = "addRecipe"
     const val SHOPPING_LIST = "shoppingList"
     const val RECIPE_ID = "recipeId"
     const val DETAIL = "detail/{$RECIPE_ID}"
     const val EDIT_RECIPE = "edit/{$RECIPE_ID}"
+    val tabs = setOf(HOME, FAVOURITES, SHOPPING_LIST)
     fun detail(recipeId: String) = "detail/$recipeId"
     fun editRecipe(recipeId: String) = "edit/$recipeId"
 }
+
+/** Moving between tabs swaps straight away, so the bottom bar stays still instead of fading. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch() =
+    initialState.destination.route in Routes.tabs && targetState.destination.route in Routes.tabs
 
 @Composable
 fun CookBookApp(viewModel: RecipeViewModel, shoppingListViewModel: ShoppingListViewModel) {
     val navController = rememberNavController()
 
+    fun openTab(tab: Tab) {
+        when (tab) {
+            // Home is always at the bottom of the back stack.
+            Tab.Recipes -> navController.popBackStack(Routes.HOME, inclusive = false)
+            Tab.Favourites -> navController.navigate(Routes.FAVOURITES) { popUpTo(Routes.HOME) }
+            Tab.Shopping -> navController.navigate(Routes.SHOPPING_LIST) { popUpTo(Routes.HOME) }
+        }
+    }
+
+    val bottomBar: @Composable (Tab) -> Unit = { tab ->
+        CookBookBottomBar(
+            selected = tab,
+            shoppingItemsLeft = shoppingListViewModel.remainingCount,
+            onSelect = ::openTab
+        )
+    }
+
     // Each screen owns its Scaffold, so there is no outer Scaffold here.
-    NavHost(navController = navController, startDestination = Routes.HOME) {
+    NavHost(
+        navController = navController,
+        startDestination = Routes.HOME,
+        enterTransition = { if (isTabSwitch()) EnterTransition.None else fadeIn(tween(300)) },
+        exitTransition = { if (isTabSwitch()) ExitTransition.None else fadeOut(tween(300)) }
+    ) {
 
         composable(Routes.HOME) {
             HomeScreen(
                 viewModel = viewModel,
                 onRecipeClick = { id -> navController.navigate(Routes.detail(id)) },
                 onAddRecipeClick = { navController.navigate(Routes.ADD_RECIPE) },
-                shoppingItemsLeft = shoppingListViewModel.remainingCount,
-                onShoppingListClick = { navController.navigate(Routes.SHOPPING_LIST) }
+                bottomBar = { bottomBar(Tab.Recipes) }
+            )
+        }
+
+        composable(Routes.FAVOURITES) {
+            FavouritesScreen(
+                viewModel = viewModel,
+                onRecipeClick = { id -> navController.navigate(Routes.detail(id)) },
+                bottomBar = { bottomBar(Tab.Favourites) }
             )
         }
 
         composable(Routes.SHOPPING_LIST) {
             ShoppingListScreen(
                 viewModel = shoppingListViewModel,
-                onBack = { navController.popBackStack() }
+                bottomBar = { bottomBar(Tab.Shopping) }
             )
         }
 

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Picture for the sample burger recipe: a burger on a plate, drawn in the same flat style as the app icon.
+     Cards crop the edges, so everything important stays near the middle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="200dp"
+    android:viewportWidth="360"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="#F4D98B"
+        android:pathData="M0,0 L360,0 L360,200 L0,200 Z" />
+    <path
+        android:fillColor="#E3B95B"
+        android:pathData="M0,150 L360,150 L360,200 L0,200 Z" />
+    <path
+        android:fillColor="#C79A3B"
+        android:pathData="M68,170 a112,11 0 1,0 224,0 a112,11 0 1,0 -224,0 Z" />
+    <path
+        android:fillColor="#FFFBF8"
+        android:pathData="M68,166 a112,11 0 1,0 224,0 a112,11 0 1,0 -224,0 Z" />
+    <path
+        android:fillColor="#F5DED6"
+        android:pathData="M88,164 a92,7 0 1,0 184,0 a92,7 0 1,0 -184,0 Z" />
+    <path
+        android:fillColor="#D98A3D"
+        android:pathData="M104,138 L256,138 L256,146 C256,158 246,164 234,164 L126,164 C114,164 104,158 104,146 Z" />
+    <path
+        android:fillColor="#6B3420"
+        android:pathData="M110,116 L250,116 C262,116 262,140 250,140 L110,140 C98,140 98,116 110,116 Z" />
+    <path
+        android:strokeColor="#54271A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M116,132 L160,132 M178,132 L196,132 M214,132 L244,132" />
+    <path
+        android:fillColor="#FFC23D"
+        android:pathData="M100,108 L260,108 L260,116 L226,116 L206,132 L186,116 L150,116 L136,126 L122,116 L100,116 Z" />
+    <path
+        android:fillColor="#D8402B"
+        android:pathData="M112,96 L248,96 C256,96 256,109 248,109 L112,109 C104,109 104,96 112,96 Z" />
+    <path
+        android:fillColor="#79A84B"
+        android:pathData="M94,88 L266,88 C272,96 262,104 254,98 C246,106 236,106 228,98 C220,106 210,106 202,98 C194,106 184,106 176,98 C168,106 158,106 150,98 C142,106 132,106 124,98 C116,106 88,104 94,88 Z" />
+    <path
+        android:fillColor="#E39A4A"
+        android:pathData="M100,90 C98,52 136,32 180,32 C224,32 262,52 260,90 Z" />
+    <path
+        android:strokeColor="#F2BE7E"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M118,68 C126,52 142,45 156,42" />
+    <path
+        android:fillColor="#FFFBF8"
+        android:pathData="M156,58 a4,2.4 0 1,0 8,0 a4,2.4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#FFFBF8"
+        android:pathData="M180,48 a4,2.4 0 1,0 8,0 a4,2.4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#FFFBF8"
+        android:pathData="M204,58 a4,2.4 0 1,0 8,0 a4,2.4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#FFFBF8"
+        android:pathData="M182,68 a4,2.4 0 1,0 8,0 a4,2.4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#FFFBF8"
+        android:pathData="M228,72 a4,2.4 0 1,0 8,0 a4,2.4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#FFFBF8"
+        android:pathData="M136,74 a4,2.4 0 1,0 8,0 a4,2.4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#FFFBF8"
+        android:pathData="M206,78 a4,2.4 0 1,0 8,0 a4,2.4 0 1,0 -8,0 Z" />
+</vector>

@@ -39,19 +39,19 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     var difficultyFilter by mutableStateOf<Difficulty?>(null)
         private set
 
-    var favouritesOnly by mutableStateOf(false)
-        private set
-
     var categoryFilter by mutableStateOf<Category?>(null)
         private set
 
     /** Recipes matching the current search text and filters. */
     val visibleRecipes: List<Recipe>
-        get() = filterRecipes(recipes, searchQuery, difficultyFilter, favouritesOnly, categoryFilter)
+        get() = filterRecipes(recipes, searchQuery, difficultyFilter, favouritesOnly = false, categoryFilter)
+
+    /** Every favourite, whatever is being searched for on Home. */
+    val favouriteRecipes: List<Recipe>
+        get() = filterRecipes(recipes, searchQuery = "", difficulty = null, favouritesOnly = true)
 
     val isFiltering: Boolean
-        get() = searchQuery.isNotBlank() || difficultyFilter != null || favouritesOnly ||
-            categoryFilter != null
+        get() = searchQuery.isNotBlank() || difficultyFilter != null || categoryFilter != null
 
     fun onSearchQueryChange(query: String) {
         searchQuery = query
@@ -63,10 +63,6 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
     fun onCategoryFilterChange(category: Category?) {
         categoryFilter = category
-    }
-
-    fun onFavouritesOnlyChange(enabled: Boolean) {
-        favouritesOnly = enabled
     }
 
     fun toggleFavourite(id: String) {

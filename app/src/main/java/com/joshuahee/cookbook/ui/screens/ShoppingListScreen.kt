@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,7 +19,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,32 +40,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.joshuahee.cookbook.data.ShoppingItem
 import com.joshuahee.cookbook.ui.ShoppingListViewModel
+import com.joshuahee.cookbook.ui.components.EmptyState
 
 @Composable
-fun ShoppingListScreen(viewModel: ShoppingListViewModel, onBack: () -> Unit) {
+fun ShoppingListScreen(viewModel: ShoppingListViewModel, bottomBar: @Composable () -> Unit) {
     val items = viewModel.items
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Shopping list") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                },
                 actions = {
                     if (items.any { it.isChecked }) {
                         TextButton(onClick = viewModel::clearChecked) { Text("Clear ticked") }
                     }
                 }
             )
-        }
+        },
+        bottomBar = bottomBar
     ) { padding ->
         Column(
             Modifier
@@ -79,7 +73,13 @@ fun ShoppingListScreen(viewModel: ShoppingListViewModel, onBack: () -> Unit) {
 
             if (items.isEmpty()) {
                 // Don't flash the empty message while the database is still loading.
-                if (viewModel.isLoaded) EmptyShoppingList()
+                if (viewModel.isLoaded) {
+                    EmptyState(
+                        emoji = "🛒",
+                        title = "Your shopping list is empty",
+                        message = "Add items above, or open a recipe and add its ingredients."
+                    )
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -186,26 +186,5 @@ private fun ShoppingItemRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-    }
-}
-
-@Composable
-private fun EmptyShoppingList() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text("🛒", style = MaterialTheme.typography.displayMedium)
-        Spacer(Modifier.height(12.dp))
-        Text("Your shopping list is empty", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "Add items above, or open a recipe and add its ingredients.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
     }
 }

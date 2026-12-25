@@ -20,7 +20,7 @@ Browse your recipes, search them, and add your own with a photo, ingredients and
 - **Photos** from the system photo picker or the camera (full resolution, no storage permission needed)
 - **Saved on your device** with Room, so recipes and photos survive app restarts
 - **Edit** recipes, with the form pre-filled
-- **Favourites**: tap the heart to save a recipe, then filter to just your favourites
+- **Favourites**: tap the heart to save a recipe, then find it in the Favourites tab
 - **Categories** (Breakfast, Lunch, Dinner, Dessert, Snack) with category filter chips
 - **Shopping list**: add a recipe's ingredients (minus what you already have) or your own items, then tick them off
 - **Delete** recipes with a confirmation dialog

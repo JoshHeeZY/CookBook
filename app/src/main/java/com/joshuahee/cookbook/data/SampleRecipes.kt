@@ -15,7 +15,7 @@ object SampleRecipes {
             cookTimeMinutes = 25,
             difficulty = Difficulty.Easy,
             category = Category.Dinner,
-            imageRes = R.drawable.pasta,
+            imageRes = R.drawable.sample_pasta,
             ingredients = listOf(
                 "250 g fettuccine",
                 "3 cloves garlic, minced",
@@ -39,7 +39,7 @@ object SampleRecipes {
             cookTimeMinutes = 20,
             difficulty = Difficulty.Easy,
             category = Category.Lunch,
-            imageRes = R.drawable.burger,
+            imageRes = R.drawable.sample_burger,
             ingredients = listOf(
                 "500 g ground beef",
                 "4 burger buns",
@@ -61,7 +61,7 @@ object SampleRecipes {
             cookTimeMinutes = 45,
             difficulty = Difficulty.Medium,
             category = Category.Dinner,
-            imageRes = R.drawable.ramen,
+            imageRes = R.drawable.sample_ramen,
             ingredients = listOf(
                 "2 portions ramen noodles",
                 "1 L chicken stock",
@@ -79,7 +79,7 @@ object SampleRecipes {
         )
     )
 
-    /** The bundled photo for a sample recipe, or null for the user's own recipes. */
+    /** The bundled picture for a sample recipe, or null for the user's own recipes. */
     @DrawableRes
     fun imageFor(recipeId: String): Int? = all.firstOrNull { it.id == recipeId }?.imageRes
 

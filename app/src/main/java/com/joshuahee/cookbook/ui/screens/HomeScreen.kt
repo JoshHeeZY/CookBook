@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +26,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,6 +56,7 @@ import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.formatCookTime
 import com.joshuahee.cookbook.data.ingredientCount
+import com.joshuahee.cookbook.data.itemCount
 import com.joshuahee.cookbook.ui.RecipeViewModel
 import com.joshuahee.cookbook.ui.components.DifficultyBadge
 import com.joshuahee.cookbook.ui.components.FavouriteButton
@@ -61,7 +66,9 @@ import com.joshuahee.cookbook.ui.components.RecipeImage
 fun HomeScreen(
     viewModel: RecipeViewModel,
     onRecipeClick: (String) -> Unit,
-    onAddRecipeClick: () -> Unit
+    onAddRecipeClick: () -> Unit,
+    shoppingItemsLeft: Int,
+    onShoppingListClick: () -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val recipes = viewModel.visibleRecipes
@@ -71,6 +78,7 @@ fun HomeScreen(
         topBar = {
             LargeTopAppBar(
                 title = { Text("CookBook") },
+                actions = { ShoppingListButton(shoppingItemsLeft, onShoppingListClick) },
                 scrollBehavior = scrollBehavior
             )
         },
@@ -143,6 +151,25 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Opens the shopping list, with a badge showing how many items are left to buy. */
+@Composable
+private fun ShoppingListButton(itemsLeft: Int, onClick: () -> Unit) {
+    // The badge goes around the button, not inside it, because the button clips to a circle.
+    BadgedBox(
+        badge = {
+            if (itemsLeft > 0) Badge(Modifier.offset(x = (-16).dp, y = 10.dp)) { Text("$itemsLeft") }
+        }
+    ) {
+        IconButton(onClick = onClick) {
+            Icon(
+                Icons.Default.ShoppingCart,
+                contentDescription = if (itemsLeft > 0) "Shopping list, ${itemCount(itemsLeft)} left"
+                else "Shopping list"
+            )
         }
     }
 }

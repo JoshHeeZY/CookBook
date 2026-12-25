@@ -22,6 +22,7 @@ Browse your recipes, search them, and add your own with a photo, ingredients and
 - **Edit** recipes, with the form pre-filled
 - **Favourites**: tap the heart to save a recipe, then filter to just your favourites
 - **Categories** (Breakfast, Lunch, Dinner, Dessert, Snack) with category filter chips
+- **Shopping list**: add a recipe's ingredients (minus what you already have) or your own items, then tick them off
 - **Delete** recipes with a confirmation dialog
 - Warm custom **Material 3** theme with light and dark mode, edge-to-edge layout
 
@@ -95,6 +96,7 @@ git push -u origin feature/my-new-feature
 - [x] Edit existing recipes
 - [x] Favourites
 - [x] Recipe categories (Breakfast, Dessert, ...)
+- [x] Shopping list
 
 ## 📄 License
 

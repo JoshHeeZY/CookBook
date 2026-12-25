@@ -23,12 +23,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -37,6 +43,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,10 +54,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.formatCookTime
+import com.joshuahee.cookbook.data.itemCount
+import com.joshuahee.cookbook.ui.components.AddToShoppingListDialog
 import com.joshuahee.cookbook.ui.components.DifficultyBadge
 import com.joshuahee.cookbook.ui.components.FavouriteButton
 import com.joshuahee.cookbook.ui.components.InfoPill
 import com.joshuahee.cookbook.ui.components.RecipeImage
+import kotlinx.coroutines.launch
 
 @Composable
 fun DetailScreen(
@@ -57,9 +68,15 @@ fun DetailScreen(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onToggleFavourite: () -> Unit,
+    /** Called with the chosen ingredients and the recipe name. */
+    onAddToShoppingList: (List<String>, String) -> Unit,
+    onViewShoppingList: () -> Unit,
     onDelete: () -> Unit
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showShoppingDialog by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     // Keep the screen awake while a recipe is open, so it doesn't lock mid-cooking.
     val view = LocalView.current
@@ -69,6 +86,7 @@ fun DetailScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -107,8 +125,31 @@ fun DetailScreen(
                 Text("Recipe not found.", style = MaterialTheme.typography.bodyLarge)
             }
         } else {
-            RecipeDetailContent(recipe = recipe, contentPadding = padding)
+            RecipeDetailContent(
+                recipe = recipe,
+                contentPadding = padding,
+                onAddToShoppingListClick = { showShoppingDialog = true }
+            )
         }
+    }
+
+    if (showShoppingDialog && recipe != null) {
+        AddToShoppingListDialog(
+            ingredients = recipe.ingredients,
+            onAdd = { chosen ->
+                showShoppingDialog = false
+                onAddToShoppingList(chosen, recipe.name)
+                scope.launch {
+                    val result = snackbarHostState.showSnackbar(
+                        message = "Added ${itemCount(chosen.size)} to your shopping list",
+                        actionLabel = "View",
+                        duration = SnackbarDuration.Short
+                    )
+                    if (result == SnackbarResult.ActionPerformed) onViewShoppingList()
+                }
+            },
+            onDismiss = { showShoppingDialog = false }
+        )
     }
 
     if (showDeleteDialog && recipe != null) {
@@ -130,7 +171,11 @@ fun DetailScreen(
 }
 
 @Composable
-private fun RecipeDetailContent(recipe: Recipe, contentPadding: PaddingValues) {
+private fun RecipeDetailContent(
+    recipe: Recipe,
+    contentPadding: PaddingValues,
+    onAddToShoppingListClick: () -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -186,6 +231,23 @@ private fun RecipeDetailContent(recipe: Recipe, contentPadding: PaddingValues) {
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(ingredient, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+
+        if (recipe.ingredients.isNotEmpty()) {
+            item {
+                OutlinedButton(
+                    onClick = onAddToShoppingListClick,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                ) {
+                    Icon(
+                        Icons.Default.ShoppingCart,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Add to shopping list")
                 }
             }
         }

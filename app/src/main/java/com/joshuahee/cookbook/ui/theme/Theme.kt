@@ -28,7 +28,9 @@ private val LightColorScheme = lightColorScheme(
     surface = Cream,
     surfaceVariant = Sand90,
     onSurfaceVariant = Sand30,
-    outline = Sand50
+    outline = Sand50,
+    // Action text on snackbars
+    inversePrimary = Paprika80
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -45,7 +47,8 @@ private val DarkColorScheme = darkColorScheme(
     surface = Espresso,
     surfaceVariant = Sand30,
     onSurfaceVariant = Sand80,
-    outline = Sand60
+    outline = Sand60,
+    inversePrimary = Paprika40
 )
 
 @Composable

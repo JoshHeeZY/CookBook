@@ -15,20 +15,24 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 @Database(
-    entities = [RecipeEntity::class],
-    version = 3,
+    entities = [RecipeEntity::class, ShoppingItemEntity::class],
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // v2: favourites column
         AutoMigration(from = 1, to = 2),
         // v3: category column
-        AutoMigration(from = 2, to = 3, spec = CookBookDatabase.CategoriesMigration::class)
+        AutoMigration(from = 2, to = 3, spec = CookBookDatabase.CategoriesMigration::class),
+        // v4: shopping list table
+        AutoMigration(from = 3, to = 4)
     ]
 )
 @TypeConverters(Converters::class)
 abstract class CookBookDatabase : RoomDatabase() {
 
     abstract fun recipeDao(): RecipeDao
+
+    abstract fun shoppingItemDao(): ShoppingItemDao
 
     /** Gives sample recipes from older installs the same categories as new installs. */
     class CategoriesMigration : AutoMigrationSpec {

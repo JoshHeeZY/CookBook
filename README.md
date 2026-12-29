@@ -15,6 +15,7 @@ Browse your recipes, search them, and add your own with a photo, ingredients and
 - **Recipe feed** with photo cards, cooking time and a colour-coded difficulty badge
 - **Search** by recipe name, description or ingredient
 - **Filter** by difficulty (Easy / Medium / Hard)
+- **Sort** by newest, name or cooking time
 - **Recipe details** with ingredients list and numbered steps
 - **Add recipes** with validation, a difficulty picker, ingredients and steps
 - **Photos** from the system photo picker or the camera (full resolution, no storage permission needed)

@@ -13,6 +13,7 @@ Browse your recipes, search them, and add your own with a photo, ingredients and
 ## ✨ Features
 
 - **Recipe feed** with photo cards, cooking time and a colour-coded difficulty badge
+- **Welcome note** on first open that explains the sample recipes
 - **Search** by recipe name, description or ingredient
 - **Filter** by difficulty (Easy / Medium / Hard)
 - **Sort** by newest, name or cooking time

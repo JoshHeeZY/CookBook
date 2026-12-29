@@ -12,6 +12,13 @@ import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.RecipeRepository
 import kotlinx.coroutines.launch
 
+/** The orders recipes can be listed in on Home. */
+enum class RecipeSort(val label: String) {
+    Newest("Newest"),
+    Name("Name (A–Z)"),
+    CookTime("Quickest")
+}
+
 class RecipeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = RecipeRepository(application)
@@ -42,9 +49,15 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     var categoryFilter by mutableStateOf<Category?>(null)
         private set
 
-    /** Recipes matching the current search text and filters. */
+    var sort by mutableStateOf(RecipeSort.Newest)
+        private set
+
+    /** Recipes matching the current search text and filters, in the chosen order. */
     val visibleRecipes: List<Recipe>
-        get() = filterRecipes(recipes, searchQuery, difficultyFilter, favouritesOnly = false, categoryFilter)
+        get() = sortRecipes(
+            filterRecipes(recipes, searchQuery, difficultyFilter, favouritesOnly = false, categoryFilter),
+            sort
+        )
 
     /** Every favourite, whatever is being searched for on Home. */
     val favouriteRecipes: List<Recipe>
@@ -65,6 +78,10 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
         categoryFilter = category
     }
 
+    fun onSortChange(newSort: RecipeSort) {
+        sort = newSort
+    }
+
     fun toggleFavourite(id: String) {
         val recipe = getRecipe(id) ?: return
         viewModelScope.launch { repository.setFavourite(id, !recipe.isFavourite) }
@@ -83,6 +100,13 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun getRecipe(id: String): Recipe? = recipes.find { it.id == id }
+}
+
+/** Puts recipes in the chosen order. [recipes] must be newest first, which also settles ties. */
+internal fun sortRecipes(recipes: List<Recipe>, sort: RecipeSort): List<Recipe> = when (sort) {
+    RecipeSort.Newest -> recipes
+    RecipeSort.Name -> recipes.sortedBy { it.name.lowercase() }
+    RecipeSort.CookTime -> recipes.sortedBy { it.cookTimeMinutes }
 }
 
 /** Applies the search text, difficulty, favourites and category filters. */

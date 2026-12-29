@@ -16,7 +16,7 @@ Browse your recipes, search them, and add your own with a photo, ingredients and
 - **Search** by recipe name, description or ingredient
 - **Filter** by difficulty (Easy / Medium / Hard)
 - **Recipe details** with ingredients list and numbered steps
-- **Add recipes** with validation, a difficulty picker, ingredients and steps
+- **Add recipes** with validation, a difficulty picker, servings, ingredients and steps
 - **Photos** from the system photo picker or the camera (full resolution, no storage permission needed)
 - **Saved on your device** with Room, so recipes and photos survive app restarts
 - **Edit** recipes, with the form pre-filled

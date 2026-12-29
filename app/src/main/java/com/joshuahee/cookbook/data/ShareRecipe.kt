@@ -4,7 +4,11 @@ package com.joshuahee.cookbook.data
 fun Recipe.toShareText(): String = listOfNotNull(
     name,
     description.trim().takeIf { it.isNotEmpty() },
-    "Time: ${formatCookTime(cookTimeMinutes)}\nDifficulty: ${difficulty.label}",
+    listOfNotNull(
+        "Time: ${formatCookTime(cookTimeMinutes)}",
+        "Difficulty: ${difficulty.label}",
+        servings?.let { "Serves: $it" }
+    ).joinToString("\n"),
     ingredients.takeIf { it.isNotEmpty() }
         ?.joinToString("\n", prefix = "Ingredients\n") { "• $it" },
     steps.takeIf { it.isNotEmpty() }

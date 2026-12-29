@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [RecipeEntity::class, ShoppingItemEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // v2: favourites column
@@ -24,7 +24,9 @@ import kotlinx.coroutines.launch
         // v3: category column
         AutoMigration(from = 2, to = 3, spec = CookBookDatabase.CategoriesMigration::class),
         // v4: shopping list table
-        AutoMigration(from = 3, to = 4)
+        AutoMigration(from = 3, to = 4),
+        // v5: servings column
+        AutoMigration(from = 4, to = 5)
     ]
 )
 @TypeConverters(Converters::class)

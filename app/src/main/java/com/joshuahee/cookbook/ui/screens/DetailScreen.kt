@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.joshuahee.cookbook.ui.screens
 
@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -221,9 +223,14 @@ private fun RecipeDetailContent(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(recipe.name, style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Wraps onto a second line instead of running off the screen.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     recipe.category?.let { InfoPill("${it.emoji} ${it.label}") }
                     InfoPill("⏱ ${formatCookTime(recipe.cookTimeMinutes)}")
+                    recipe.servings?.let { InfoPill("Serves $it") }
                     DifficultyBadge(recipe.difficulty)
                 }
                 if (recipe.description.isNotBlank()) {

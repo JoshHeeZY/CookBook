@@ -32,7 +32,9 @@ data class Recipe(
     val imageUri: Uri? = null,
     /** Bundled image used by the sample recipes. */
     @DrawableRes val imageRes: Int? = null,
-    val isFavourite: Boolean = false
+    val isFavourite: Boolean = false,
+    /** Optional: how many people the recipe feeds. */
+    val servings: Int? = null
 )
 
 /** "1 ingredient", "3 ingredients". */

@@ -25,7 +25,9 @@ data class RecipeEntity(
     /** Added in database version 2. */
     @ColumnInfo(name = "is_favourite", defaultValue = "0") val isFavourite: Boolean = false,
     /** Added in database version 3. */
-    val category: Category? = null
+    val category: Category? = null,
+    /** Added in database version 5. */
+    val servings: Int? = null
 )
 
 fun RecipeEntity.toRecipe() = Recipe(
@@ -40,7 +42,8 @@ fun RecipeEntity.toRecipe() = Recipe(
     imageUri = imageUri?.let(Uri::parse),
     // Drawable IDs change between builds, so sample images are looked up, not stored.
     imageRes = SampleRecipes.imageFor(id),
-    isFavourite = isFavourite
+    isFavourite = isFavourite,
+    servings = servings
 )
 
 fun Recipe.toEntity(createdAt: Long) = RecipeEntity(
@@ -54,5 +57,6 @@ fun Recipe.toEntity(createdAt: Long) = RecipeEntity(
     imageUri = imageUri?.toString(),
     category = category,
     createdAt = createdAt,
-    isFavourite = isFavourite
+    isFavourite = isFavourite,
+    servings = servings
 )

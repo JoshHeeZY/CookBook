@@ -78,6 +78,7 @@ fun AddRecipeScreen(
     var name by rememberSaveable { mutableStateOf(existing?.name.orEmpty()) }
     var description by rememberSaveable { mutableStateOf(existing?.description.orEmpty()) }
     var cookTime by rememberSaveable { mutableStateOf(existing?.cookTimeMinutes?.toString().orEmpty()) }
+    var servings by rememberSaveable { mutableStateOf(existing?.servings?.toString().orEmpty()) }
     var difficulty by rememberSaveable { mutableStateOf(existing?.difficulty ?: Difficulty.Easy) }
     var category by rememberSaveable { mutableStateOf(existing?.category) }
     var ingredientsText by rememberSaveable {
@@ -94,7 +95,8 @@ fun AddRecipeScreen(
     val timeError = showErrors && (cookTimeMinutes == null || cookTimeMinutes <= 0)
 
     val hasChanges = formHasChanges(
-        existing, name, description, cookTime, difficulty, category, ingredientsText, stepsText, imageUri
+        existing, name, description, cookTime, difficulty, category, ingredientsText, stepsText, imageUri,
+        servings
     )
 
     /** Deletes a camera photo taken on this screen, unless it's the one already saved with the recipe. */
@@ -163,7 +165,8 @@ fun AddRecipeScreen(
                 category = category,
                 ingredientsText = ingredientsText,
                 stepsText = stepsText,
-                imageUri = imageUri
+                imageUri = imageUri,
+                servings = parseServings(servings)
             )
         )
     }
@@ -275,19 +278,29 @@ fun AddRecipeScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            OutlinedTextField(
-                value = cookTime,
-                onValueChange = { input -> cookTime = input.filter(Char::isDigit).take(4) },
-                label = { Text("Cooking time *") },
-                trailingIcon = { Text("min", modifier = Modifier.padding(end = 12.dp)) },
-                isError = timeError,
-                supportingText = if (timeError) {
-                    { Text("Enter the time in minutes") }
-                } else null,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = cookTime,
+                    onValueChange = { input -> cookTime = input.filter(Char::isDigit).take(4) },
+                    label = { Text("Cooking time *") },
+                    trailingIcon = { Text("min", modifier = Modifier.padding(end = 12.dp)) },
+                    isError = timeError,
+                    supportingText = if (timeError) {
+                        { Text("Enter the time in minutes") }
+                    } else null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedTextField(
+                    value = servings,
+                    onValueChange = { input -> servings = input.filter(Char::isDigit).take(3) },
+                    label = { Text("Serves") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+            }
 
             Column {
                 Text("Difficulty", style = MaterialTheme.typography.labelLarge)
@@ -372,12 +385,13 @@ internal fun formHasChanges(
     category: Category?,
     ingredientsText: String,
     stepsText: String,
-    imageUri: Uri?
+    imageUri: Uri?,
+    servings: String = ""
 ): Boolean {
     if (existing == null) {
         return name.isNotBlank() || description.isNotBlank() || cookTime.isNotBlank() ||
             ingredientsText.isNotBlank() || stepsText.isNotBlank() || imageUri != null ||
-            category != null || difficulty != Difficulty.Easy
+            category != null || difficulty != Difficulty.Easy || servings.isNotBlank()
     }
     return name.trim() != existing.name ||
         description.trim() != existing.description ||
@@ -386,7 +400,8 @@ internal fun formHasChanges(
         category != existing.category ||
         ingredientsText.toLines() != existing.ingredients ||
         stepsText.toLines() != existing.steps ||
-        imageUri != existing.imageUri
+        imageUri != existing.imageUri ||
+        servings != existing.servings?.toString().orEmpty()
 }
 
 /**
@@ -402,7 +417,8 @@ internal fun buildRecipe(
     category: Category?,
     ingredientsText: String,
     stepsText: String,
-    imageUri: Uri?
+    imageUri: Uri?,
+    servings: Int? = null
 ): Recipe {
     val base = existing ?: Recipe(name = "", description = "", cookTimeMinutes = 0, difficulty = difficulty)
     return base.copy(
@@ -413,9 +429,13 @@ internal fun buildRecipe(
         category = category,
         ingredients = ingredientsText.toLines(),
         steps = stepsText.toLines(),
-        imageUri = imageUri
+        imageUri = imageUri,
+        servings = servings
     )
 }
+
+/** Reads the "Serves" field. Empty or zero means not set. */
+internal fun parseServings(text: String): Int? = text.toIntOrNull()?.takeIf { it > 0 }
 
 /** Splits multi-line input into clean list items, dropping bullets and numbering. */
 internal fun String.toLines(): List<String> =

@@ -79,6 +79,8 @@ object SampleRecipes {
         )
     )
 
+    fun isSample(recipeId: String): Boolean = all.any { it.id == recipeId }
+
     /** The bundled picture for a sample recipe, or null for the user's own recipes. */
     @DrawableRes
     fun imageFor(recipeId: String): Int? = all.firstOrNull { it.id == recipeId }?.imageRes

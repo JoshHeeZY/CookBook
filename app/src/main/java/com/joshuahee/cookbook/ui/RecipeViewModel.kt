@@ -1,6 +1,7 @@
 package com.joshuahee.cookbook.ui
 
 import android.app.Application
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +11,7 @@ import com.joshuahee.cookbook.data.Category
 import com.joshuahee.cookbook.data.Difficulty
 import com.joshuahee.cookbook.data.Recipe
 import com.joshuahee.cookbook.data.RecipeRepository
+import com.joshuahee.cookbook.data.SampleRecipes
 import kotlinx.coroutines.launch
 
 /** The orders recipes can be listed in on Home. */
@@ -19,9 +21,15 @@ enum class RecipeSort(val label: String) {
     CookTime("Quickest")
 }
 
+private const val WELCOME_DISMISSED = "welcomeDismissed"
+
 class RecipeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = RecipeRepository(application)
+
+    private val prefs = application.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    private var welcomeDismissed by mutableStateOf(prefs.getBoolean(WELCOME_DISMISSED, false))
 
     /** Latest recipes from the database, newest first. */
     var recipes by mutableStateOf<List<Recipe>>(emptyList())
@@ -66,6 +74,14 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     val isFiltering: Boolean
         get() = searchQuery.isNotBlank() || difficultyFilter != null || categoryFilter != null
 
+    val showWelcomeNote: Boolean
+        get() = !isFiltering && shouldShowWelcomeNote(recipes, welcomeDismissed)
+
+    fun dismissWelcomeNote() {
+        welcomeDismissed = true
+        prefs.edit().putBoolean(WELCOME_DISMISSED, true).apply()
+    }
+
     fun onSearchQueryChange(query: String) {
         searchQuery = query
     }
@@ -101,6 +117,10 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
     fun getRecipe(id: String): Recipe? = recipes.find { it.id == id }
 }
+
+/** The welcome note explains the sample recipes, so it goes once they do. */
+internal fun shouldShowWelcomeNote(recipes: List<Recipe>, dismissed: Boolean): Boolean =
+    !dismissed && recipes.any { SampleRecipes.isSample(it.id) }
 
 /** Puts recipes in the chosen order. [recipes] must be newest first, which also settles ties. */
 internal fun sortRecipes(recipes: List<Recipe>, sort: RecipeSort): List<Recipe> = when (sort) {

@@ -47,6 +47,7 @@ import com.joshuahee.cookbook.ui.RecipeViewModel
 import com.joshuahee.cookbook.ui.components.EmptyState
 import com.joshuahee.cookbook.ui.components.HomeHeader
 import com.joshuahee.cookbook.ui.components.RecipeCard
+import com.joshuahee.cookbook.ui.components.WelcomeNote
 
 @Composable
 fun HomeScreen(
@@ -85,6 +86,14 @@ fun HomeScreen(
             }
             item {
                 FilterBar(viewModel)
+            }
+            if (viewModel.showWelcomeNote) {
+                item {
+                    WelcomeNote(
+                        onDismiss = viewModel::dismissWelcomeNote,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
             }
 
             if (recipes.isEmpty()) {

@@ -4,20 +4,22 @@ package com.joshuahee.cookbook.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -31,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,17 +84,7 @@ fun HomeScreen(
                 )
             }
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    CategoryFilterRow(
-                        selected = viewModel.categoryFilter,
-                        onSelect = viewModel::onCategoryFilterChange
-                    )
-                    DifficultyFilterRow(
-                        selected = viewModel.difficultyFilter,
-                        onSelect = viewModel::onDifficultyFilterChange
-                    )
-                    SortMenu(selected = viewModel.sort, onSelect = viewModel::onSortChange)
-                }
+                FilterBar(viewModel)
             }
 
             if (recipes.isEmpty()) {
@@ -132,65 +123,83 @@ fun HomeScreen(
     }
 }
 
+/** Category, difficulty and sort order, each as a dropdown so they fit on one row. */
 @Composable
-private fun CategoryFilterRow(
-    selected: Category?,
-    onSelect: (Category?) -> Unit
-) {
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp)
+private fun FilterBar(viewModel: RecipeViewModel) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(Category.entries.toList()) { category ->
-            FilterChip(
-                selected = selected == category,
-                // Tap the selected chip again to show every category.
-                onClick = { onSelect(if (selected == category) null else category) },
-                label = { Text("${category.emoji} ${category.label}") }
-            )
-        }
+        val category = viewModel.categoryFilter
+        MenuChip(
+            text = category?.let { "${it.emoji} ${it.label}" } ?: "Category",
+            highlighted = category != null,
+            options = listOf<Category?>(null) + Category.entries,
+            selected = category,
+            optionLabel = { option -> option?.let { "${it.emoji} ${it.label}" } ?: "All categories" },
+            onSelect = viewModel::onCategoryFilterChange
+        )
+        val difficulty = viewModel.difficultyFilter
+        MenuChip(
+            text = difficulty?.label ?: "Difficulty",
+            highlighted = difficulty != null,
+            options = listOf<Difficulty?>(null) + Difficulty.entries,
+            selected = difficulty,
+            optionLabel = { it?.label ?: "Any difficulty" },
+            onSelect = viewModel::onDifficultyFilterChange
+        )
+        MenuChip(
+            text = "Sort: ${viewModel.sort.label}",
+            // Sorting hides nothing, so it never needs to stand out like an active filter.
+            highlighted = false,
+            options = RecipeSort.entries,
+            selected = viewModel.sort,
+            optionLabel = { it.label },
+            onSelect = viewModel::onSortChange
+        )
     }
 }
 
-/** Shows the current order. Tap it to pick another. */
+/** A chip that opens a menu to pick one of [options]. */
 @Composable
-private fun SortMenu(selected: RecipeSort, onSelect: (RecipeSort) -> Unit) {
+private fun <T> MenuChip(
+    text: String,
+    highlighted: Boolean,
+    options: List<T>,
+    selected: T,
+    optionLabel: (T) -> String,
+    onSelect: (T) -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
-    Box(Modifier.padding(horizontal = 4.dp)) {
-        TextButton(onClick = { expanded = true }) {
-            Text("Sort: ${selected.label}")
-            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-        }
+    Box {
+        FilterChip(
+            selected = highlighted,
+            onClick = { expanded = true },
+            label = { Text(text) },
+            trailingIcon = {
+                Icon(
+                    Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            RecipeSort.values().forEach { sort ->
+            options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(sort.label) },
+                    text = { Text(optionLabel(option)) },
                     onClick = {
                         expanded = false
-                        onSelect(sort)
+                        onSelect(option)
                     },
                     trailingIcon = {
-                        if (sort == selected) Icon(Icons.Default.Check, contentDescription = "Selected")
+                        if (option == selected) Icon(Icons.Default.Check, contentDescription = "Selected")
                     }
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun DifficultyFilterRow(selected: Difficulty?, onSelect: (Difficulty?) -> Unit) {
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp)
-    ) {
-        // Like the category chips: tap the selected one again to show every difficulty.
-        items(Difficulty.values().toList()) { difficulty ->
-            FilterChip(
-                selected = selected == difficulty,
-                onClick = { onSelect(if (selected == difficulty) null else difficulty) },
-                label = { Text(difficulty.label) }
-            )
         }
     }
 }
